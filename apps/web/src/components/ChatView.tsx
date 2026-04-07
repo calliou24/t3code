@@ -3903,7 +3903,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-muted-foreground/40">
         {!isElectron && (
-          <header className="border-b border-border px-3 py-2 md:hidden">
+          <header className="px-3 py-2 md:hidden">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="size-7 shrink-0" />
               <span className="text-sm font-medium text-foreground">Threads</span>
@@ -3911,7 +3911,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
           </header>
         )}
         {isElectron && (
-          <div className="drag-region flex h-[52px] shrink-0 items-center border-b border-border px-5">
+          <div className="drag-region flex h-[52px] shrink-0 items-center px-5">
             <span className="text-xs text-muted-foreground/50">No active thread</span>
           </div>
         )}
@@ -3929,7 +3929,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
       {/* Top bar */}
       <header
         className={cn(
-          "border-b border-border px-3 sm:px-5",
+          "px-3 sm:px-5",
           isElectron ? "drag-region flex h-[52px] items-center" : "py-2 sm:py-3",
         )}
       >
@@ -4035,7 +4035,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
             <form
               ref={composerFormRef}
               onSubmit={onSend}
-              className="mx-auto w-full min-w-0 max-w-208"
+              className="mx-auto w-full min-w-0 max-w-[72rem]"
               data-chat-composer-form="true"
             >
               <div
@@ -4083,8 +4083,9 @@ export default function ChatView({ threadId }: ChatViewProps) {
                   ) : null}
                   <div
                     className={cn(
-                      "relative px-3 pb-2 sm:px-4",
+                      "relative px-3 sm:px-4",
                       hasComposerHeader ? "pt-2.5 sm:pt-3" : "pt-3.5 sm:pt-4",
+                      activeContextWindow ? "pb-9 sm:pb-10" : "pb-2",
                     )}
                   >
                     {composerMenuOpen && !isComposerApprovalState && (
@@ -4203,224 +4204,221 @@ export default function ChatView({ threadId }: ChatViewProps) {
                       }
                       disabled={isConnecting || isComposerApprovalState}
                     />
+                    {activeContextWindow ? (
+                      <div className="pointer-events-auto absolute right-3 bottom-2.5 z-10 sm:right-4 sm:bottom-3">
+                        <ContextWindowMeter usage={activeContextWindow} />
+                      </div>
+                    ) : null}
                   </div>
-
-                  {/* Bottom toolbar */}
-                  {activePendingApproval ? (
-                    <div className="flex items-center justify-end gap-2 px-2.5 pb-2.5 sm:px-3 sm:pb-3">
-                      <ComposerPendingApprovalActions
-                        requestId={activePendingApproval.requestId}
-                        isResponding={respondingRequestIds.includes(
-                          activePendingApproval.requestId,
-                        )}
-                        onRespondToApproval={onRespondToApproval}
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      ref={composerFooterRef}
-                      data-chat-composer-footer="true"
-                      data-chat-composer-footer-compact={isComposerFooterCompact ? "true" : "false"}
-                      className={cn(
-                        "flex min-w-0 flex-nowrap items-center justify-between gap-2 overflow-hidden px-2.5 pb-2.5 sm:px-3 sm:pb-3",
-                        isComposerFooterCompact ? "gap-1.5" : "gap-2 sm:gap-0",
-                      )}
-                    >
-                      <div
-                        ref={composerFooterLeadingRef}
-                        className={cn(
-                          "flex min-w-0 flex-1 items-center",
-                          isComposerFooterCompact
-                            ? "gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                            : "gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-w-max sm:overflow-visible",
-                        )}
-                      >
-                        {/* Provider/model picker */}
-                        <ProviderModelPicker
-                          compact={isComposerFooterCompact}
-                          provider={selectedProvider}
-                          model={selectedModelForPickerWithCustomFallback}
-                          lockedProvider={lockedProvider}
-                          providers={providerStatuses}
-                          modelOptionsByProvider={modelOptionsByProvider}
-                          {...(composerProviderState.modelPickerIconClassName
-                            ? {
-                                activeProviderIconClassName:
-                                  composerProviderState.modelPickerIconClassName,
-                              }
-                            : {})}
-                          onProviderModelChange={onProviderModelSelect}
-                        />
-
-                        {isComposerFooterCompact ? (
-                          <CompactComposerControlsMenu
-                            activePlan={Boolean(
-                              activePlan || sidebarProposedPlan || planSidebarOpen,
-                            )}
-                            interactionMode={interactionMode}
-                            planSidebarOpen={planSidebarOpen}
-                            runtimeMode={runtimeMode}
-                            traitsMenuContent={providerTraitsMenuContent}
-                            onToggleInteractionMode={toggleInteractionMode}
-                            onTogglePlanSidebar={togglePlanSidebar}
-                            onToggleRuntimeMode={toggleRuntimeMode}
-                          />
-                        ) : (
-                          <>
-                            {providerTraitsPicker ? (
-                              <>
-                                <Separator
-                                  orientation="vertical"
-                                  className="mx-0.5 hidden h-4 sm:block"
-                                />
-                                {providerTraitsPicker}
-                              </>
-                            ) : null}
-
-                            <Separator
-                              orientation="vertical"
-                              className="mx-0.5 hidden h-4 sm:block"
-                            />
-
-                            <Button
-                              variant="ghost"
-                              className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
-                              size="sm"
-                              type="button"
-                              onClick={toggleInteractionMode}
-                              title={
-                                interactionMode === "plan"
-                                  ? "Plan mode — click to return to normal build mode"
-                                  : "Default mode — click to enter plan mode"
-                              }
-                            >
-                              <BotIcon />
-                              <span className="sr-only sm:not-sr-only">
-                                {interactionMode === "plan" ? "Plan" : "Build"}
-                              </span>
-                            </Button>
-
-                            <Separator
-                              orientation="vertical"
-                              className="mx-0.5 hidden h-4 sm:block"
-                            />
-
-                            <Button
-                              variant="ghost"
-                              className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
-                              size="sm"
-                              type="button"
-                              onClick={() =>
-                                void handleRuntimeModeChange(
-                                  runtimeMode === "full-access"
-                                    ? "approval-required"
-                                    : "full-access",
-                                )
-                              }
-                              title={
-                                runtimeMode === "full-access"
-                                  ? "Full access — click to require approvals"
-                                  : "Approval required — click for full access"
-                              }
-                            >
-                              {runtimeMode === "full-access" ? <LockOpenIcon /> : <LockIcon />}
-                              <span className="sr-only sm:not-sr-only">
-                                {runtimeMode === "full-access" ? "Full access" : "Supervised"}
-                              </span>
-                            </Button>
-
-                            {activePlan || sidebarProposedPlan || planSidebarOpen ? (
-                              <>
-                                <Separator
-                                  orientation="vertical"
-                                  className="mx-0.5 hidden h-4 sm:block"
-                                />
-                                <Button
-                                  variant="ghost"
-                                  className={cn(
-                                    "shrink-0 whitespace-nowrap px-2 sm:px-3",
-                                    planSidebarOpen
-                                      ? "text-blue-400 hover:text-blue-300"
-                                      : "text-muted-foreground/70 hover:text-foreground/80",
-                                  )}
-                                  size="sm"
-                                  type="button"
-                                  onClick={togglePlanSidebar}
-                                  title={
-                                    planSidebarOpen ? "Hide plan sidebar" : "Show plan sidebar"
-                                  }
-                                >
-                                  <ListTodoIcon />
-                                  <span className="sr-only sm:not-sr-only">Plan</span>
-                                </Button>
-                              </>
-                            ) : null}
-                          </>
-                        )}
-                      </div>
-
-                      {/* Right side: send / stop button */}
-                      <div
-                        ref={composerFooterActionsRef}
-                        data-chat-composer-actions="right"
-                        data-chat-composer-primary-actions-compact={
-                          isComposerPrimaryActionsCompact ? "true" : "false"
-                        }
-                        className="flex shrink-0 flex-nowrap items-center justify-end gap-2"
-                      >
-                        {activeContextWindow ? (
-                          <ContextWindowMeter usage={activeContextWindow} />
-                        ) : null}
-                        {isPreparingWorktree ? (
-                          <span className="text-muted-foreground/70 text-xs">
-                            Preparing worktree...
-                          </span>
-                        ) : null}
-                        <ComposerPrimaryActions
-                          compact={isComposerPrimaryActionsCompact}
-                          pendingAction={
-                            activePendingProgress
-                              ? {
-                                  questionIndex: activePendingProgress.questionIndex,
-                                  isLastQuestion: activePendingProgress.isLastQuestion,
-                                  canAdvance: activePendingProgress.canAdvance,
-                                  isResponding: activePendingIsResponding,
-                                  isComplete: Boolean(activePendingResolvedAnswers),
-                                }
-                              : null
-                          }
-                          isRunning={phase === "running"}
-                          showPlanFollowUpPrompt={
-                            pendingUserInputs.length === 0 && showPlanFollowUpPrompt
-                          }
-                          promptHasText={prompt.trim().length > 0}
-                          isSendBusy={isSendBusy}
-                          isConnecting={isConnecting}
-                          isPreparingWorktree={isPreparingWorktree}
-                          hasSendableContent={composerSendState.hasSendableContent}
-                          onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
-                          onInterrupt={() => void onInterrupt()}
-                          onImplementPlanInNewThread={() => void onImplementPlanInNewThread()}
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
+              {activePendingApproval ? (
+                <div className="mx-auto mt-2 flex w-full max-w-[72rem] items-center justify-end gap-2 px-2 sm:px-3">
+                  <ComposerPendingApprovalActions
+                    requestId={activePendingApproval.requestId}
+                    isResponding={respondingRequestIds.includes(activePendingApproval.requestId)}
+                    onRespondToApproval={onRespondToApproval}
+                  />
+                </div>
+              ) : (
+                <div
+                  ref={composerFooterRef}
+                  data-chat-composer-footer="true"
+                  data-chat-composer-footer-compact={isComposerFooterCompact ? "true" : "false"}
+                  className={cn(
+                    "mx-auto mt-2 flex w-full min-w-0 max-w-[72rem] flex-nowrap items-center justify-between gap-2 overflow-hidden px-1.5 sm:px-2",
+                    isComposerFooterCompact ? "gap-1.5" : "gap-2 sm:gap-0",
+                  )}
+                >
+                  <div
+                    ref={composerFooterLeadingRef}
+                    className={cn(
+                      "flex min-w-0 flex-1 items-center",
+                      isComposerFooterCompact
+                        ? "gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        : "gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-w-max sm:overflow-visible",
+                    )}
+                  >
+                    <ProviderModelPicker
+                      compact={isComposerFooterCompact}
+                      provider={selectedProvider}
+                      model={selectedModelForPickerWithCustomFallback}
+                      lockedProvider={lockedProvider}
+                      providers={providerStatuses}
+                      modelOptionsByProvider={modelOptionsByProvider}
+                      triggerSize="xs"
+                      triggerClassName="px-1.5 text-xs text-muted-foreground/65 hover:text-foreground/80 [&_svg:not([class*='size-'])]:size-3.5"
+                      {...(composerProviderState.modelPickerIconClassName
+                        ? {
+                            activeProviderIconClassName:
+                              composerProviderState.modelPickerIconClassName,
+                          }
+                        : {})}
+                      onProviderModelChange={onProviderModelSelect}
+                    />
+
+                    {isComposerFooterCompact ? (
+                      <CompactComposerControlsMenu
+                        activePlan={Boolean(activePlan || sidebarProposedPlan || planSidebarOpen)}
+                        interactionMode={interactionMode}
+                        planSidebarOpen={planSidebarOpen}
+                        runtimeMode={runtimeMode}
+                        traitsMenuContent={providerTraitsMenuContent}
+                        triggerSize="icon-xs"
+                        onToggleInteractionMode={toggleInteractionMode}
+                        onTogglePlanSidebar={togglePlanSidebar}
+                        onToggleRuntimeMode={toggleRuntimeMode}
+                      />
+                    ) : (
+                      <>
+                        {providerTraitsPicker ? (
+                          <>
+                            <Separator
+                              orientation="vertical"
+                              className="mx-0.5 hidden h-3.5 sm:block"
+                            />
+                            {providerTraitsPicker}
+                          </>
+                        ) : null}
+
+                        <Separator
+                          orientation="vertical"
+                          className="mx-0.5 hidden h-3.5 sm:block"
+                        />
+
+                        <Button
+                          variant="ghost"
+                          className="shrink-0 whitespace-nowrap px-1.5 text-xs text-muted-foreground/65 hover:text-foreground/80 sm:px-2"
+                          size="xs"
+                          type="button"
+                          onClick={toggleInteractionMode}
+                          title={
+                            interactionMode === "plan"
+                              ? "Plan mode — click to return to normal build mode"
+                              : "Default mode — click to enter plan mode"
+                          }
+                        >
+                          <BotIcon className="size-3" />
+                          <span className="sr-only sm:not-sr-only">
+                            {interactionMode === "plan" ? "Plan" : "Build"}
+                          </span>
+                        </Button>
+
+                        <Separator
+                          orientation="vertical"
+                          className="mx-0.5 hidden h-3.5 sm:block"
+                        />
+
+                        <Button
+                          variant="ghost"
+                          className="shrink-0 whitespace-nowrap px-1.5 text-xs text-muted-foreground/65 hover:text-foreground/80 sm:px-2"
+                          size="xs"
+                          type="button"
+                          onClick={() =>
+                            void handleRuntimeModeChange(
+                              runtimeMode === "full-access" ? "approval-required" : "full-access",
+                            )
+                          }
+                          title={
+                            runtimeMode === "full-access"
+                              ? "Full access — click to require approvals"
+                              : "Approval required — click for full access"
+                          }
+                        >
+                          {runtimeMode === "full-access" ? (
+                            <LockOpenIcon className="size-3" />
+                          ) : (
+                            <LockIcon className="size-3" />
+                          )}
+                          <span className="sr-only sm:not-sr-only">
+                            {runtimeMode === "full-access" ? "Full access" : "Supervised"}
+                          </span>
+                        </Button>
+
+                        {activePlan || sidebarProposedPlan || planSidebarOpen ? (
+                          <>
+                            <Separator
+                              orientation="vertical"
+                              className="mx-0.5 hidden h-3.5 sm:block"
+                            />
+                            <Button
+                              variant="ghost"
+                              className={cn(
+                                "shrink-0 whitespace-nowrap px-1.5 text-xs sm:px-2",
+                                planSidebarOpen
+                                  ? "text-blue-400 hover:text-blue-300"
+                                  : "text-muted-foreground/65 hover:text-foreground/80",
+                              )}
+                              size="xs"
+                              type="button"
+                              onClick={togglePlanSidebar}
+                              title={planSidebarOpen ? "Hide plan sidebar" : "Show plan sidebar"}
+                            >
+                              <ListTodoIcon className="size-3" />
+                              <span className="sr-only sm:not-sr-only">Plan</span>
+                            </Button>
+                          </>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+
+                  <div
+                    ref={composerFooterActionsRef}
+                    data-chat-composer-actions="right"
+                    data-chat-composer-primary-actions-compact={
+                      isComposerPrimaryActionsCompact ? "true" : "false"
+                    }
+                    className="flex shrink-0 flex-nowrap items-center justify-end gap-2"
+                  >
+                    {isPreparingWorktree ? (
+                      <span className="text-muted-foreground/70 text-xs">
+                        Preparing worktree...
+                      </span>
+                    ) : null}
+                    {isGitRepo ? (
+                      <BranchToolbar
+                        threadId={activeThread.id}
+                        onEnvModeChange={onEnvModeChange}
+                        envLocked={envLocked}
+                        onComposerFocusRequest={scheduleComposerFocus}
+                        {...(canCheckoutPullRequestIntoThread
+                          ? { onCheckoutPullRequestRequest: openPullRequestDialog }
+                          : {})}
+                      />
+                    ) : null}
+                    <ComposerPrimaryActions
+                      compact={isComposerPrimaryActionsCompact}
+                      pendingAction={
+                        activePendingProgress
+                          ? {
+                              questionIndex: activePendingProgress.questionIndex,
+                              isLastQuestion: activePendingProgress.isLastQuestion,
+                              canAdvance: activePendingProgress.canAdvance,
+                              isResponding: activePendingIsResponding,
+                              isComplete: Boolean(activePendingResolvedAnswers),
+                            }
+                          : null
+                      }
+                      isRunning={phase === "running"}
+                      showPlanFollowUpPrompt={
+                        pendingUserInputs.length === 0 && showPlanFollowUpPrompt
+                      }
+                      promptHasText={prompt.trim().length > 0}
+                      isSendBusy={isSendBusy}
+                      isConnecting={isConnecting}
+                      isPreparingWorktree={isPreparingWorktree}
+                      hasSendableContent={composerSendState.hasSendableContent}
+                      onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
+                      onInterrupt={() => void onInterrupt()}
+                      onImplementPlanInNewThread={() => void onImplementPlanInNewThread()}
+                    />
+                  </div>
+                </div>
+              )}
             </form>
           </div>
 
-          {isGitRepo && (
-            <BranchToolbar
-              threadId={activeThread.id}
-              onEnvModeChange={onEnvModeChange}
-              envLocked={envLocked}
-              onComposerFocusRequest={scheduleComposerFocus}
-              {...(canCheckoutPullRequestIntoThread
-                ? { onCheckoutPullRequestRequest: openPullRequestDialog }
-                : {})}
-            />
-          )}
           {pullRequestDialogState ? (
             <PullRequestThreadDialog
               key={pullRequestDialogState.key}

@@ -59,6 +59,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   activeProviderIconClassName?: string;
   compact?: boolean;
   disabled?: boolean;
+  triggerSize?: VariantProps<typeof buttonVariants>["size"];
   triggerVariant?: VariantProps<typeof buttonVariants>["variant"];
   triggerClassName?: string;
   onProviderModelChange: (provider: ProviderKind, model: string) => void;
@@ -96,7 +97,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       <MenuTrigger
         render={
           <Button
-            size="sm"
+            size={props.triggerSize ?? "sm"}
             variant={props.triggerVariant ?? "ghost"}
             data-chat-provider-model-picker="true"
             className={cn(
