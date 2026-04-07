@@ -18,6 +18,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
   planSidebarOpen: boolean;
   runtimeMode: RuntimeMode;
   traitsMenuContent?: ReactNode;
+  triggerSize?: "icon-xs" | "xs" | "sm" | "icon-sm";
   onToggleInteractionMode: () => void;
   onTogglePlanSidebar: () => void;
   onToggleRuntimeMode: () => void;
@@ -27,7 +28,7 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
       <MenuTrigger
         render={
           <Button
-            size="sm"
+            size={props.triggerSize ?? "sm"}
             variant="ghost"
             className="shrink-0 px-2 text-muted-foreground/70 hover:text-foreground/80"
             aria-label="More composer controls"

@@ -9,8 +9,9 @@ export const MessageCopyButton = memo(function MessageCopyButton({ text }: { tex
   return (
     <Button
       type="button"
-      size="xs"
+      size="icon-xs"
       variant="outline"
+      className="size-6 rounded-md"
       onClick={() => copyToClipboard(text)}
       title="Copy message"
     >
