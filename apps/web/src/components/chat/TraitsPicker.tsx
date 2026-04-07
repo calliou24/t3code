@@ -2,7 +2,6 @@ import {
   type ClaudeModelOptions,
   type CodexModelOptions,
   type ProviderKind,
-  type ProviderModelOptions,
   type ServerProviderModel,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -31,8 +30,7 @@ import {
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { cn } from "~/lib/utils";
-
-type ProviderOptions = ProviderModelOptions[ProviderKind];
+import { mergeProviderModelOptions, type ProviderOptions } from "./providerModelOptions";
 type TraitsPersistence =
   | {
       threadId: ThreadId;
@@ -63,17 +61,6 @@ function getRawContextWindow(
     return trimOrNull((modelOptions as ClaudeModelOptions | undefined)?.contextWindow);
   }
   return null;
-}
-
-function buildNextOptions(
-  provider: ProviderKind,
-  modelOptions: ProviderOptions | null | undefined,
-  patch: Record<string, unknown>,
-): ProviderOptions {
-  if (provider === "codex") {
-    return { ...(modelOptions as CodexModelOptions | undefined), ...patch } as CodexModelOptions;
-  }
-  return { ...(modelOptions as ClaudeModelOptions | undefined), ...patch } as ClaudeModelOptions;
 }
 
 function getSelectedTraits(
@@ -205,7 +192,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
       }
       const effortKey = provider === "codex" ? "reasoningEffort" : "effort";
       updateModelOptions(
-        buildNextOptions(provider, modelOptions, { [effortKey]: nextOption.value }),
+        mergeProviderModelOptions(provider, modelOptions, { [effortKey]: nextOption.value }),
       );
     },
     [
@@ -260,7 +247,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
             value={thinkingEnabled ? "on" : "off"}
             onValueChange={(value) => {
               updateModelOptions(
-                buildNextOptions(provider, modelOptions, { thinking: value === "on" }),
+                mergeProviderModelOptions(provider, modelOptions, { thinking: value === "on" }),
               );
             }}
           >
@@ -278,7 +265,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               value={fastModeEnabled ? "on" : "off"}
               onValueChange={(value) => {
                 updateModelOptions(
-                  buildNextOptions(provider, modelOptions, { fastMode: value === "on" }),
+                  mergeProviderModelOptions(provider, modelOptions, { fastMode: value === "on" }),
                 );
               }}
             >
@@ -299,7 +286,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               value={contextWindow ?? defaultContextWindow ?? ""}
               onValueChange={(value) => {
                 updateModelOptions(
-                  buildNextOptions(provider, modelOptions, {
+                  mergeProviderModelOptions(provider, modelOptions, {
                     contextWindow: value,
                   }),
                 );
