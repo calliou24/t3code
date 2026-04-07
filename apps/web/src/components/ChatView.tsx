@@ -164,11 +164,13 @@ import { ComposerPrimaryActions } from "./chat/ComposerPrimaryActions";
 import { ComposerPendingApprovalPanel } from "./chat/ComposerPendingApprovalPanel";
 import { ComposerPendingUserInputPanel } from "./chat/ComposerPendingUserInputPanel";
 import { ComposerPlanFollowUpBanner } from "./chat/ComposerPlanFollowUpBanner";
+import { FastModeToggleButton } from "./chat/FastModeToggleButton";
 import {
   getComposerProviderState,
   renderProviderTraitsMenuContent,
   renderProviderTraitsPicker,
 } from "./chat/composerProviderRegistry";
+import { mergeProviderModelOptions } from "./chat/providerModelOptions";
 import { ProviderStatusBanner } from "./chat/ProviderStatusBanner";
 import { ThreadErrorBanner } from "./chat/ThreadErrorBanner";
 import {
@@ -609,6 +611,9 @@ export default function ChatView({ threadId }: ChatViewProps) {
   const nonPersistedComposerImageIds = composerDraft.nonPersistedImageIds;
   const setComposerDraftPrompt = useComposerDraftStore((store) => store.setPrompt);
   const setComposerDraftModelSelection = useComposerDraftStore((store) => store.setModelSelection);
+  const setComposerDraftProviderModelOptions = useComposerDraftStore(
+    (store) => store.setProviderModelOptions,
+  );
   const setComposerDraftRuntimeMode = useComposerDraftStore((store) => store.setRuntimeMode);
   const setComposerDraftInteractionMode = useComposerDraftStore(
     (store) => store.setInteractionMode,
@@ -1022,6 +1027,15 @@ export default function ChatView({ threadId }: ChatViewProps) {
   );
   const selectedPromptEffort = composerProviderState.promptEffort;
   const selectedModelOptionsForDispatch = composerProviderState.modelOptionsForDispatch;
+  const selectedModelCapabilities = useMemo(
+    () => getProviderModelCapabilities(selectedProviderModels, selectedModel, selectedProvider),
+    [selectedModel, selectedProvider, selectedProviderModels],
+  );
+  const selectedProviderModelOptions = composerModelOptions?.[selectedProvider];
+  const codexFastModeSupported =
+    selectedProvider === "codex" && selectedModelCapabilities.supportsFastMode;
+  const codexFastModeEnabled =
+    codexFastModeSupported && selectedModelOptionsForDispatch?.fastMode === true;
   const selectedModelSelection = useMemo<ModelSelection>(
     () => ({
       provider: selectedProvider,
@@ -3570,6 +3584,25 @@ export default function ChatView({ threadId }: ChatViewProps) {
       settings,
     ],
   );
+  const toggleCodexFastMode = useCallback(() => {
+    if (!activeThread || !codexFastModeSupported) return;
+    setComposerDraftProviderModelOptions(
+      activeThread.id,
+      "codex",
+      mergeProviderModelOptions("codex", selectedProviderModelOptions, {
+        fastMode: !codexFastModeEnabled,
+      }),
+      { persistSticky: true },
+    );
+    scheduleComposerFocus();
+  }, [
+    activeThread,
+    codexFastModeEnabled,
+    codexFastModeSupported,
+    scheduleComposerFocus,
+    selectedProviderModelOptions,
+    setComposerDraftProviderModelOptions,
+  ]);
   const setPromptFromTraits = useCallback(
     (nextPrompt: string) => {
       const currentPrompt = promptRef.current;
@@ -4251,6 +4284,13 @@ export default function ChatView({ threadId }: ChatViewProps) {
                             : {})}
                           onProviderModelChange={onProviderModelSelect}
                         />
+
+                        {codexFastModeSupported ? (
+                          <FastModeToggleButton
+                            enabled={codexFastModeEnabled}
+                            onToggle={toggleCodexFastMode}
+                          />
+                        ) : null}
 
                         {isComposerFooterCompact ? (
                           <CompactComposerControlsMenu
